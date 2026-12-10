@@ -2,26 +2,51 @@
 
 ## 1. Ringkasan
 
-Saya membuat website desktop untuk membantu operasional Kedai Kopi Senja. Sebelumnya, pesanan dicatat manual dan stok bahan sulit dipantau. Melalui website ini, kasir dapat mencatat pesanan dan memperbarui statusnya, manajer dapat mengelola menu, resep, serta stok, dan pelanggan dapat memesan menu melalui portal web. Sistem menghitung kebutuhan bahan dari resep dan menyimpan rincian harga pesanan saat transaksi dibuat.
+Website responsif ini membantu operasional Kedai Kopi Senja. Kasir dapat mencatat pesanan dan memperbarui statusnya, manajer dapat mengelola menu, resep, serta stok, dan pelanggan dapat memesan menu melalui portal web. Sistem menghitung kebutuhan bahan dari resep dan menyimpan rincian harga pesanan saat transaksi dibuat. Tampilan menggunakan palet biru dan menyesuaikan layar ponsel maupun desktop.
 
-Website ini berfokus pada penggunaan desktop. Aplikasi Android (APK) untuk pelanggan tidak dibuat, sehingga bagian yang secara khusus mensyaratkan APK belum terpenuhi.
+Aplikasi Android (APK) untuk pelanggan belum dibuat, sehingga bagian yang secara khusus mensyaratkan APK belum terpenuhi.
 
 ## 2. Teknologi
 
-- PHP 8.2, Laravel 12, Blade, CSS biasa.
-- MySQL pada XAMPP/phpMyAdmin, menggunakan database `db_syahdan`.
+- PHP 8.2, Laravel 12, Blade, CSS.
+- MySQL pada XAMPP/phpMyAdmin, menggunakan database `db_ukkcafe`.
 - Logika pesanan, stok, biaya layanan, pajak, dan hak akses diproses di server.
 
 ## 3. Cara Menjalankan Server di Windows
 
-1. Pasang XAMPP (Apache/PHP dan MySQL) serta Composer.
-2. Dari folder proyek, jalankan `composer install`.
-3. Salin `.env.example` menjadi `.env`, lalu jalankan `php artisan key:generate`.
-4. Buat database MySQL `db_syahdan` di phpMyAdmin, lalu isi konfigurasi `DB_*` di `.env` sesuai server Anda. Nilai awal proyek memakai `127.0.0.1:3306`, pengguna `root`, tanpa password (konfigurasi XAMPP umum).
-5. Isi `SUPPLIER_API_KEY` di `.env` menggunakan API key dari dokumen yang diberikan. Endpoint diatur ke `https://ukksmkn1katapang.nextit.co.id/kafe` dan nama header-nya `X-API-Key`. Jangan menulis nilai API key ke README atau mengunggah `.env`.
-6. Jalankan `php artisan config:clear`, `php artisan migrate --seed`, lalu `php artisan cafe:import database/data-awal`.
-7. Setelah impor, jalankan `php artisan db:seed --class=CafeDemoSeeder` (aman dijalankan ulang; mengatur Susu UHT ke 300 ml).
-8. Jalankan `php artisan serve`, lalu buka alamat yang ditampilkan.
+1. Pasang XAMPP (MySQL), PHP 8.2 atau lebih baru, dan Composer.
+2. Buka terminal di folder proyek dan jalankan `composer install`.
+3. Salin `.env.example` menjadi `.env`:
+
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+   Jika `.env` sudah tersedia, jangan timpa file tersebut.
+4. Buat database MySQL bernama `db_ukkcafe` di phpMyAdmin. Periksa `DB_*` di `.env`; konfigurasi contoh menggunakan `127.0.0.1:3306`, pengguna `root`, dan password kosong.
+5. Buat application key dan siapkan tabel serta akun staf:
+
+   ```sh
+   php artisan key:generate
+   php artisan config:clear
+   php artisan migrate --seed
+   ```
+
+6. Impor data awal dan data demo:
+
+   ```sh
+   php artisan cafe:import database/data-awal
+   php artisan db:seed --class=CafeDemoSeeder
+   ```
+
+   Perintah impor membaca `bahan.csv`, `menu.csv`, dan `resep.csv` dari folder yang diberikan. Impor dapat dijalankan ulang; bahan dan menu diperbarui berdasarkan nama, sementara resep dicocokkan melalui kode menu.
+7. Jalankan server lokal dan buka alamat yang ditampilkan (biasanya `http://127.0.0.1:8000`):
+
+   ```sh
+   php artisan serve
+   ```
+
+8. Untuk mengambil harga Supplier, isi `SUPPLIER_API_KEY` di `.env` menggunakan API key dari dokumen yang diberikan. Endpoint diatur ke `https://ukksmkn1katapang.nextit.co.id/kafe` dan nama header-nya `X-API-Key`. Jangan menulis nilai API key ke README atau mengunggah `.env`.
 
 CSV awal tersedia di `database/data-awal`. Impor dapat dijalankan ulang; bahan dan menu diperbarui berdasarkan nama, sementara resep dicocokkan melalui kode menu.
 
@@ -64,7 +89,7 @@ Setelah impor, batas minimum bahan bernilai 0. Menu dianggap habis jika nonaktif
 
 ## 8. Lembar Self-check
 
-Butir yang mensyaratkan APK dinyatakan **Tidak** karena APK tidak dibuat. Portal pelanggan web desktop tersedia sebagai pengganti alur uji web, tetapi tidak memenuhi syarat APK pada modul.
+Butir yang mensyaratkan APK dinyatakan **Tidak** karena APK tidak dibuat. Portal pelanggan web tersedia sebagai pengganti alur uji web, tetapi tidak memenuhi syarat APK pada modul.
 
 | No. | Klaim | Langkah uji singkat |
 |---:|:---:|---|
@@ -93,3 +118,13 @@ Fitur opsional belum dikerjakan.
 ## 10. Referensi dan Bantuan
 
 Saya menggunakan Laravel 12 dan dokumentasi resminya sebagai referensi pengembangan. Asisten AI membantu membaca kebutuhan, menyusun kode, dan memeriksa alur. Saya tetap perlu memahami kode dan menguji sendiri setiap bagian yang akan didemonstrasikan.
+
+## 11. Menjalankan Tes
+
+Jalankan tes otomatis dari folder proyek:
+
+```sh
+php artisan test
+```
+
+Tes menggunakan SQLite in-memory, sehingga tidak memerlukan database MySQL `db_ukkcafe`.
